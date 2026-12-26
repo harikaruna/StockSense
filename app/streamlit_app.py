@@ -9,10 +9,10 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT / 'src'))
 from predict import load_bundle, forecast  # noqa: E402
 
-st.set_page_config(page_title='StockSense', page_icon='📊', layout='wide')
+st.set_page_config(page_title='StockSense', page_icon='📦', layout='wide')
 
 # ------------------------------------------------------------------ constants
-BLUE, ORANGE, LIGHT_ORANGE = '#1f77b4', '#ff7f0e', '#f5c6a0'
+BLUE, ORANGE = '#1f77b4', '#ff7f0e'
 DAYS = ['1 Mon', '2 Tue', '3 Wed', '4 Thu', '5 Fri', '6 Sat', '7 Sun']
 MONTHS = ['01 Jan', '02 Feb', '03 Mar', '04 Apr', '05 May', '06 Jun',
           '07 Jul', '08 Aug', '09 Sep', '10 Oct', '11 Nov', '12 Dec']
@@ -89,11 +89,7 @@ fc = forecast(bundle, history, store, item)
 past = filter_pair(history, store, item)
 recent = past.tail(show_days)
 bt = filter_pair(backtest, store, item)
-
-# Typical range: 10th and 90th percentile of this item's 2017 backtest errors
 resid = bt['sales'] - bt['pred']
-fc['low'] = (fc['forecast'] + resid.quantile(0.10)).clip(lower=0)
-fc['high'] = fc['forecast'] + resid.quantile(0.90)
 
 st.title('StockSense: 30-day demand forecast')
 st.subheader(f'Store {store}, Item {item}')
@@ -116,16 +112,10 @@ with tab_forecast:
     wide = pd.concat([
         recent.set_index('date')['sales'].rename('Actual sales'),
         fc.set_index('date')['forecast'].rename('Forecast'),
-        fc.set_index('date')['low'].rename('Typical low'),
-        fc.set_index('date')['high'].rename('Typical high'),
     ], axis=1)
     with st.container(border=True):
         st.markdown('**Past sales and the next 30 days**')
-        st.line_chart(wide, color=[BLUE, ORANGE, LIGHT_ORANGE, LIGHT_ORANGE])
-        st.caption(
-            'The two light orange lines show the typical range: in the 2017 backtest, about 80% of this '
-            "item's daily sales fell inside a band of this size around the prediction."
-        )
+        st.line_chart(wide, color=[BLUE, ORANGE])
 
     with st.container(border=True):
         st.markdown('**Reorder helper**')
@@ -149,8 +139,6 @@ with tab_forecast:
         .rename(columns={
             'date': 'Date',
             'forecast': 'Forecast (units)',
-            'low': 'Typical low',
-            'high': 'Typical high',
         })
         .round(1)
     )
@@ -294,7 +282,6 @@ Trained on 2013 to 2016 for validation, then retrained on all data through 2017.
 - The dataset is clean. It has no promotions, holidays, prices or stockouts.
 - Daily sales contain random noise that no model can predict, which limits accuracy.
 - The data ends on 31 Dec 2017, so the forecast covers 1 to 30 Jan 2018.
-- The typical range lines are an approximation based on 2017 errors for each item.
 - The reorder suggestion is a simple rule of thumb.
 - The models do not update themselves. New sales data would need a retrain.
             """
