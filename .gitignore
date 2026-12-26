@@ -1,1 +1,30 @@
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environments & secrets
+.venv/
+venv/
+env/
+.env
+.streamlit/secrets.toml
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+
+# Raw & processed datasets (too large / not needed by the app)
 data/raw/
+data/processed/
+
+# Keep only the compressed app datasets for Streamlit
+*.csv
+!data/app/*.csv.gz
+
+# Optional: IDE & OS junk
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
