@@ -1,4 +1,5 @@
 # 📦 StockSense: 30-Day Retail Demand Forecasting
+**🔗 [Try the live app](https://stocksense-prediction.streamlit.app/)**
 
 StockSense forecasts daily demand for the next 30 days across **500 store-item pairs** (10 stores × 50 items) and turns those forecasts into reorder suggestions. It’s a **Streamlit** app backed by a LightGBM + XGBoost blend, with a forecasting pipeline designed to prevent data leakage.
 
